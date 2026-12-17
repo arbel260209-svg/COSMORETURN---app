@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COSMORETURN — 세계관 아카이브</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+darkMode: 'class',
+theme: {
+extend: {
+fontFamily: {
+sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+mono: ['"JetBrains Mono"', 'monospace'],
+},
+colors: {
+archive: {
+bg: 'var(--bg-main)',
+surface: 'var(--bg-surface)',
+panel: 'var(--bg-panel)',
+border: 'var(--border-main)',
+accent: 'var(--accent-mono)',
+accentSoft: 'var(--accent-soft)',
+gold: 'var(--text-primary)',
+text: 'var(--text-primary)',
+muted: 'var(--text-muted)',
+}
+}
+}
+}
+}
+</script>
+<style>
+:root {
+--bg-main: #ffffff;
+--bg-surface: #f7f7f7;
+--bg-panel: #ededed;
+--border-main: #d4d4d4;
+--accent-mono: #111111;
+--accent-soft: rgba(17, 17, 17, 0.08);
+--text-primary: #111111;
+--text-muted: #595959;
+--scroll-thumb: #c4c4c4;
+--scroll-thumb-hover: #9e9e9e;
+}
+html.dark {
+--bg-main: #0e0e0e;
+--bg-surface: #161616;
+--bg-panel: #202020;
+--border-main: #2e2e2e;
+--accent-mono: #f5f5f5;
+--accent-soft: rgba(255, 255, 255, 0.09);
+--text-primary: #f2f2f2;
+--text-muted: #969696;
+--scroll-thumb: #333333;
+--scroll-thumb-hover: #4d4d4d;
+}
+body {
+background-color: var(--bg-main);
+color: var(--text-primary);
+font-family: 'Noto Sans KR', 'Inter', sans-serif;
+}
+/* Custom scrollbar /
+::-webkit-scrollbar {
+width: 7px;
+height: 7px;
+}
+::-webkit-scrollbar-track {
+background: var(--bg-main);
+}
+::-webkit-scrollbar-thumb {
+background: var(--scroll-thumb);
+border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+background: var(--scroll-thumb-hover);
+}
+.wiki-link {
+color: var(--text-primary);
+text-decoration: none;
+border-bottom: 1px dotted var(--text-muted);
+cursor: pointer;
+transition: all 0.15s ease;
+}
+.wiki-link:hover {
+border-bottom-style: solid;
+background-color: var(--accent-soft);
+}
+.doc-section-title {
+scroll-margin-top: 84px;
+}
+.fade-in {
+animation: fadeIn 0.2s ease-out;
+}
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(4px); }
+to { opacity: 1; transform: translateY(0); }
+}
+/ Timeline line */
+.timeline-line::before {
+content: '';
+position: absolute;
+left: 7px;
+top: 8px;
+bottom: 8px;
+width: 2px;
+background: var(--border-main);
+}
+</style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+
+<!-- Top Global Navigation Bar -->
+<header class="h-14 shrink-0 bg-archive-surface border-b border-archive-border flex items-center justify-between px-4 z-30">
+<div class="flex items-center gap-3">
+<button id="mobileMenuBtn" class="lg:hidden p-1.5 rounded-md hover:bg-archive-panel text-archive-muted hover:text-archive-text">
+<i data-lucide="menu" class="w-5 h-5"></i>
+</button>
+<div onclick="navigate('home')" class="flex items-center gap-2.5 cursor-pointer group">
+<div class="w-8 h-8 rounded-md bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-950 border border-archive-border flex items-center justify-center">
+<i data-lucide="orbit" class="w-4.5 h-4.5"></i>
+</div>
+<div class="leading-tight">
+<div class="font-bold tracking-wider text-sm text-archive-text transition">COSMORETURN</div>
+<div class="text-[10px] font-mono text-archive-muted tracking-widest">ARCHIVE v2.4 · PRIVATE</div>
+</div>
+</div>
+</div>
+
+<!-- Global Search Bar -->
+<div class="flex-1 max-w-xl mx-4 hidden md:block relative">
+<div class="relative">
+<i data-lucide="search" class="w-4 h-4 text-archive-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+<input
+id="globalSearch"
+type="text"
+placeholder="문서 제목, 코드(예: CR-001), 태그, 인물 검색... (Ctrl + K)"
+class="w-full bg-archive-bg border border-archive-border rounded-lg pl-9 pr-4 py-1.5 text-sm text-archive-text placeholder:text-archive-muted/70 focus:outline-none focus:border-neutral-500 transition"
+/>
+</div>
+<div id="searchResults" class="hidden absolute top-full left-0 right-0 mt-1.5 bg-archive-surface border border-archive-border rounded-lg shadow-xl max-h-80 overflow-y-auto z-50"></div>
+</div>
+
+<!-- Right Controls -->
+<div class="flex items-center gap-2">
+<button
+id="themeToggleBtn"
+onclick="toggleTheme()"
+type="button"
+class="flex items-center gap-1.5 bg-archive-bg hover:bg-archive-panel border border-archive-border rounded-md px-2.5 py-1.5 text-xs font-medium text-archive-text transition"
+title="다크 모드 / 화이트 모드 전환"
+>
+<i id="themeToggleIcon" data-lucide="sun" class="w-3.5 h-3.5 text-archive-muted"></i>
+<span id="themeToggleLabel" class="hidden sm:inline">화이트</span>
+</button>
+<div class="hidden sm:flex items-center gap-1.5 bg-archive-bg border border-archive-border rounded-md px-2.5 py-1 text-xs text-archive-muted" title="공동 작업자 접속 상태">
+<span class="w-2 h-2 rounded-full bg-neutral-700 dark:bg-neutral-300"></span>
+<span>작성자:</span>
+<select id="activeAuthorSelect" class="bg-transparent text-archive-text font-medium focus:outline-none cursor-pointer">
+<option value="A (에이든)" class="bg-archive-surface text-archive-text">A (에이든)</option>
+<option value="B (루나)" class="bg-archive-surface text-archive-text">B (루나)</option>
+</select>
+</div>
+<button onclick="openNewDocModal()" class="flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-700 dark:bg-neutral-100 dark:hover:bg-neutral-300 text-white dark:text-neutral-950 text-xs font-medium px-3 py-1.5 rounded-md transition">
+<i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+<span class="hidden sm:inline">새 문서</span>
+</button>
+</div>
+</header>
+
+<!-- Main Workspace Layout -->
+<div class="flex-1 flex overflow-hidden relative">
+
+<!-- Left Sidebar Navigation -->
+<aside id="leftSidebar" class="w-64 shrink-0 bg-archive-surface border-r border-archive-border flex flex-col overflow-y-auto z-20 fixed lg:static inset-y-0 left-0 top-14 lg:top-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+<div class="p-3 space-y-5">
+<!-- Quick Menu -->
+<div>
+<button onclick="navigate('home')" data-nav="home" class="sidebar-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium text-archive-text hover:bg-archive-panel transition">
+<i data-lucide="layout-dashboard" class="w-4 h-4 text-archive-muted"></i>
+<span>아카이브 메인</span>
+</button>
+</div>
+
+<!-- Document Categories -->
+<div>
+<div class="px-2.5 mb-2 text-[11px] font-mono uppercase tracking-wider text-archive-muted flex items-center justify-between">
+<span>문서 분류</span>
+<span id="totalDocBadge" class="text-[10px] bg-archive-panel px-1.5 py-0.5 rounded text-archive-muted">0</span>
+</div>
+<nav id="categoryNavList" class="space-y-0.5"></nav>
+</div>
+
+<!-- Recent Edits Mini Log -->
+<div>
+<div class="px-2.5 mb-2 text-[11px] font-mono uppercase tracking-wider text-archive-muted">최근 기록</div>
+<div id="sidebarRecentList" class="space-y-1 px-1"></div>
+</div>
+</div>
+
+<!-- Footer Info -->
+<div class="mt-auto p-3 border-t border-archive-border text-[11px] text-archive-muted flex items-center justify-between">
+<span class="font-mono">LOCAL STORAGE SYNC</span>
+<button onclick="resetDemoData()" class="hover:text-archive-text transition underline" title="초기 샘플 데이터로 복원">초기화</button>
+</div>
+</aside>
+
+<!-- Overlay for mobile sidebar -->
+<div id="sidebarOverlay" class="hidden fixed inset-0 bg-black/50 z-10 lg:hidden top-14" onclick="toggleMobileSidebar(false)"></div>
+
+<!-- Center Content Scroll Container -->
+<main id="mainScroll" class="flex-1 overflow-y-auto bg-archive-bg">
+<div id="appContent" class="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-24 fade-in">
+<!-- Dynamic Content Rendered Here -->
+</div>
+</main>
+
+<!-- Right Contextual Sidebar (TOC & Meta for Doc View) -->
+<aside id="rightSidebar" class="hidden xl:block w-60 shrink-0 bg-archive-bg border-l border-archive-border overflow-y-auto p-5">
+<div id="rightSidebarContent"></div>
+</aside>
+
+</div>
+
+<!-- New Document Modal -->
+<div id="newDocModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+<div class="bg-archive-surface border border-archive-border rounded-xl w-full max-w-md shadow-xl overflow-hidden fade-in">
+<div class="px-5 py-4 border-b border-archive-border flex items-center justify-between">
+<h3 class="font-semibold text-base text-archive-text flex items-center gap-2">
+<i data-lucide="file-plus" class="w-4 h-4 text-archive-muted"></i>
+새 아카이브 문서 생성
+</h3>
+<button onclick="closeNewDocModal()" class="text-archive-muted hover:text-archive-text">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+<div class="p-5 space-y-4">
+<div>
+<label class="block text-xs font-medium text-archive-muted mb-1.5">문서 제목</label>
+<input id="newDocTitle" type="text" placeholder="예: 아르카디아 공국" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-archive-text focus:outline-none focus:border-neutral-500">
+</div>
+<div>
+<label class="block text-xs font-medium text-archive-muted mb-1.5">문서 분류</label>
+<select id="newDocCategory" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-archive-text focus:outline-none focus:border-neutral-500">
+<option value="character">캐릭터 (Character)</option>
+<option value="house">가문 (House / Lineage)</option>
+<option value="faction">세력 및 조직 (Faction)</option>
+<option value="nation">국가 및 지역 (Nation / Region)</option>
+<option value="species">종족 및 생물 (Species / Creature)</option>
+<option value="history">사건 및 역사 (Event / History)</option>
+<option value="lore">기타 설정 (Freeform Lore)</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-medium text-archive-muted mb-1.5">한 줄 요약 (선택)</label>
+<input id="newDocSubtitle" type="text" placeholder="문서를 대표하는 짧은 설명" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-archive-text focus:outline-none focus:border-neutral-500">
+</div>
+</div>
+<div class="px-5 py-3.5 bg-archive-panel border-t border-archive-border flex justify-end gap-2">
+<button onclick="closeNewDocModal()" class="px-3.5 py-1.5 text-xs text-archive-muted hover:text-archive-text rounded-md">취소</button>
+<button onclick="createNewDoc()" class="px-4 py-1.5 text-xs font-medium bg-neutral-900 hover:bg-neutral-700 dark:bg-neutral-100 dark:hover:bg-neutral-300 text-white dark:text-neutral-950 rounded-md">생성 및 편집하기</button>
+</div>
+</div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-archive-panel border border-archive-border text-archive-text px-4 py-2.5 rounded-lg shadow-lg text-sm flex items-center gap-2">
+<i data-lucide="check-circle-2" class="w-4 h-4 text-archive-text"></i>
+<span id="toastMessage">저장되었습니다.</span>
+</div>
+
+<script>
+/* =========================================================================
+0. THEME MANAGEMENT (DARK / WHITE MONOTONE)
+========================================================================= */
+const THEME_KEY = 'cosmoreturn_theme_mode_v1';
+
+function applyTheme(mode) {
+const root = document.documentElement;
+if (mode === 'light') {
+root.classList.remove('dark');
+} else {
+root.classList.add('dark');
+mode = 'dark';
+}
+localStorage.setItem(THEME_KEY, mode);
+updateThemeToggleUI(mode);
+}
+
+function updateThemeToggleUI(mode) {
+const icon = document.getElementById('themeToggleIcon');
+const label = document.getElementById('themeToggleLabel');
+if (!icon || !label) return;
+if (mode === 'dark') {
+icon.setAttribute('data-lucide', 'sun');
+label.textContent = '화이트';
+} else {
+icon.setAttribute('data-lucide', 'moon');
+label.textContent = '다크';
+}
+if (window.lucide) {
+lucide.createIcons();
+}
+}
+
+function toggleTheme() {
+const isDark = document.documentElement.classList.contains('dark');
+applyTheme(isDark ? 'light' : 'dark');
+}
+
+// Initialize saved theme immediately
+applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+/* =========================================================================
+1. CATEGORIES & METADATA DEFINITIONS
+========================================================================= */
+const MONO_CATEGORY_STYLE = {
+color: 'text-neutral-700 dark:text-neutral-300',
+bg: 'bg-neutral-200/70 dark:bg-neutral-800/80',
+border: 'border-neutral-400/60 dark:border-neutral-600/60'
+};
+
+const CATEGORIES = {
+character: { label: '캐릭터', en: 'CHARACTER', icon: 'user', ...MONO_CATEGORY_STYLE, prefix: 'CH' },
+house: { label: '가문', en: 'HOUSE', icon: 'shield', ...MONO_CATEGORY_STYLE, prefix: 'HS' },
+faction: { label: '세력 및 조직', en: 'FACTION', icon: 'flag', ...MONO_CATEGORY_STYLE, prefix: 'FC' },
+nation: { label: '국가 및 지역', en: 'NATION', icon: 'map', ...MONO_CATEGORY_STYLE, prefix: 'NT' },
+species: { label: '종족 및 생물', en: 'SPECIES', icon: 'dna', ...MONO_CATEGORY_STYLE, prefix: 'SP' },
+history: { label: '사건 및 역사', en: 'HISTORY', icon: 'hourglass', ...MONO_CATEGORY_STYLE, prefix: 'EV' },
+lore: { label: '기타 설정', en: 'MISC LORE', icon: 'book-open', ...MONO_CATEGORY_STYLE, prefix: 'LR' },
+};
+
+/* =========================================================================
+2. INITIAL SEED DATA (COSMORETURN SAMPLE ARCHIVE)
+========================================================================= */
+const DEFAULT_DOCS = [
+{
+id: 'ch-001',
+code: 'CR-CH-001',
+category: 'character',
+title: '카엘론 드 아스트라',
+subtitle: '몰락한 별의 계승자 · 백야의 검술사',
+tags: ['주인공', '아스트라 가문', '성좌술사', '백야'],
+updatedAt: '2026-12-17 20:42',
+author: 'A (에이든)',
+fullBodyImage: '',
+summary: '제7성좌 붕괴 이후 유일하게 남겨진 직계 혈통으로, 잃어버린 시간의 회로를 되돌리기 위해 외곽 성역을 떠도는 인물.',
+basicInfo: {
+'본명': '카엘론 드 아스트라 (Kaelon de Astra)',
+'생일': '성력 842년 11월 3일',
+'종족': '아스트리안 (혼혈)',
+'소속 가문': '아스트라 가문',
+'소속 세력': '백야 관측단',
+'거주 지역': '에테르나 제국 외곽',
+'능력 / 병기': '성좌 공명 · 단검 「잔광」',
+'상태': '활동 중'
+},
+stories: [
+'별이 떨어지던 밤, 아스트라 영지의 첨탑은 잿더미가 되었다. 당시 아홉 살이었던 카엘론은 무너지는 서고 아래에서 유일하게 불타지 않은 금색 회중시계를 품에 안고 살아남았다. 그날 이후 그의 왼쪽 눈에는 흐려진 성좌의 궤도가 각인되었다.',
+'열다섯 해 동안 외곽 변경 도시의 무명 용병으로 살아가며 검술보다 먼저 생존을 배웠다. 에테르나 제국의 감시망을 피하기 위해 성씨를 숨기고 다녔으나, 백야 관측단의 기록관 세라가 그의 시계에서 고대 파장을 감지하면서 전환점을 맞는다.',
+'관측단 합류 직후, 폐허가 된 제3성역 조사 임무에서 처음으로 성좌 공명을 제어하는 데 성공한다. 하지만 공명의 대가로 일시적인 기억 상실을 겪으며, 자신이 되돌리려는 과거가 단순한 복수가 아님을 직감한다.',
+'대붕괴의 진실이 아스트라 가문의 내부 배신에서 비롯되었다는 기록을 발견한 뒤 큰 내적 갈등에 빠진다. 동료들과의 신뢰마저 흔들리는 시기에, 제국 중앙 심문국이 그의 행적을 특정하며 포위망을 좁혀 온다.',
+'최후의 성좌 정렬을 앞두고, 카엘론은 사라진 가문을 복원할 것인지 아니면 현재의 세계를 지킬 것인지 선택의 기로에 선다. 그의 회중시계는 이제 단 한 번의 역행만을 남겨두고 있다.'
+ ],
+relatedIds: ['hs-001', 'fc-001', 'nt-001', 'ev-001', 'sp-001']
+},
+{
+id: 'hs-001',
+code: 'CR-HS-001',
+category: 'house',
+title: '아스트라 가문',
+subtitle: '초대 성좌를 관측하고 기록한 몰락 명문가',
+tags: ['명문가', '몰락', '성좌'],
+updatedAt: '2026-12-16 19:15',
+author: 'B (루나)',
+summary: '에테르나 제국 건국 이전부터 천문과 성좌술을 독점해 왔으나, 성력 851년 대붕괴 사건으로 하루아침에 역사 속으로 사라진 가문.',
+basicInfo: {
+'가문 표어': '“어둠은 빛의 부재가 아니라 기록의 공백이다.”',
+'가문 상징': '부러진 천구의와 백은색 별',
+'본거지': '구(舊) 북부 첨탑 영지 (현재 폐허)',
+'현재 상태': '공식적 단절 (생존자 1명 추정)'
+},
+sections: [
+{ heading: '1. 기원과 역사', content: '아스트라 가문은 에테르나 제국이 세워지기 약 300년 전, 별의 궤도를 읽어 대재앙을 예견한 초대 가주 레온하르트로부터 시작되었다. 제국 초기에는 황실의 최고 자문가 지위를 누렸으나, 점차 황권과 대립하며 견제를 받았다.' },
+{ heading: '2. 가풍과 계승 규율', content: '직계 후손은 12세가 되면 반드시 침묵의 서고에서 7일간 단식하며 자신만의 성좌를 각인해야 했다. 이 과정에서 실패한 자는 기록관으로 물러나 평생을 문헌 정리에 바쳤다.' },
+{ heading: '3. 몰락과 현재의 위상', content: '성력 851년 발생한 「제7성좌 붕괴」의 원흉으로 지목되며 제국군에 의해 숙청되었다. 현재 아스트라라는 성씨는 금기어에 가깝지만, 일부 학자들과 백야 관측단은 비밀리에 가문의 유산을 추적하고 있다.' }
+ ],
+relatedIds: ['ch-001', 'ev-001', 'nt-001']
+},
+{
+id: 'fc-001',
+code: 'CR-FC-001',
+category: 'faction',
+title: '백야 관측단',
+subtitle: '세계의 균열과 사라진 기록을 복원하는 독립 학술 결사',
+tags: ['독립조직', '학술결사', '관측'],
+updatedAt: '2026-12-15 22:08',
+author: 'A (에이든)',
+summary: '어느 국가에도 속하지 않고 대륙 전역의 이상 현상과 소실된 성좌의 흔적을 수집하는 비밀 조직.',
+basicInfo: {
+'성격': '초국가적 독립 연구 · 첩보 결사',
+'창설 시기': '성력 855년',
+'거점': '이동형 열차 도서관 「노바 09」',
+'규모': '정식 단원 약 120명',
+'우호 세력': '자유 도시 연맹',
+'적대 세력': '에테르나 중앙 심문국'
+},
+sections: [
+{ heading: '1. 설립 목적', content: '대붕괴 이후 제국이 공식 역사서에서 삭제해 버린 사실들을 보존하고, 다가올 두 번째 성좌 붕괴를 대비하기 위해 살아남은 기록관들이 결성했다.' },
+{ heading: '2. 조직 구조', content: '총책임자인 「천문장」 아래 기록국, 현장조사국, 유물보존국의 3개 부서로 나뉜다. 각 단원은 본명 대신 별자리의 등급 코드를 사용해 신원을 감춘다.' },
+{ heading: '3. 주요 활동', content: '고대 유적에서 파손된 석판을 해독하거나, 각 지역에서 발생하는 시간 왜곡 현상을 봉인한다. 최근 카엘론 드 아스트라를 비공식 협력자로 영입하며 내부 노선 갈등이 표면화되고 있다.' }
+ ],
+relatedIds: ['ch-001', 'nt-001', 'lr-001']
+},
+{
+id: 'nt-001',
+code: 'CR-NT-001',
+category: 'nation',
+title: '에테르나 제국',
+subtitle: '성좌 에너지를 통제하는 대륙 중앙의 거대 제국',
+tags: ['제국', '중앙대륙', '패권국가'],
+updatedAt: '2026-12-14 17:30',
+author: 'B (루나)',
+summary: '고대 천문 공학과 엄격한 계급 제도를 바탕으로 400년 가까이 대륙의 패권을 쥐고 있는 중심 국가.',
+basicInfo: {
+'수도': '솔라리스 (태양의 환상 도시)',
+'통치 체제': '전제 군주제 · 황실 원로원',
+'공용어': '고대 에테르나어',
+'주요 산업': '성광석 채굴, 마도 철도, 천문 공학',
+'인구': '약 4,200만 명'
+},
+sections: [
+{ heading: '1. 지리 및 기후', content: '중앙 대륙의 비옥한 평원과 고산 지대를 모두 포괄한다. 수도 솔라리스는 거대한 반사경 구조물 덕분에 밤에도 희미한 낮의 밝기를 유지한다.' },
+{ heading: '2. 정치와 사회', content: '혈통에 성좌 적성이 얼마나 남아 있는지에 따라 시민 등급이 나뉜다. 상위 계급은 중앙 심문국을 통해 모든 출판물과 역사 기록을 엄격하게 검열한다.' },
+{ heading: '3. 대외 관계', content: '변방의 자유 도시 연맹과는 경제적으로 협력하면서도 군사적 긴장 관계를 유지 중이다. 아스트라 가문의 생존자를 색출하기 위해 막대한 현상금을 내걸고 있다.' }
+ ],
+relatedIds: ['ev-001', 'hs-001', 'fc-001']
+},
+{
+id: 'sp-001',
+code: 'CR-SP-001',
+category: 'species',
+title: '아스트리안',
+subtitle: '별의 잔류 파장을 신체에 각인할 수 있는 희귀 인류 아종',
+tags: ['종족', '희귀', '성좌공명'],
+updatedAt: '2026-12-13 14:20',
+author: 'A (에이든)',
+summary: '외형은 일반 인간과 거의 같으나, 밤하늘의 성좌와 신경계를 동기화하여 비물질적 에너지를 다룰 수 있는 종족.',
+basicInfo: {
+'분류': '인류 아종 (지성체)',
+'평균 수명': '약 140년',
+'특징적 외형': '어둠 속에서 미세하게 발광하는 홍채',
+'주요 능력': '성좌 공명, 기억 잔향 열람',
+'희귀도': '극희귀 (전체 인구의 0.01% 미만)'
+},
+sections: [
+{ heading: '1. 생리적 특성', content: '일반적인 마나 대신 하늘의 궤도 에너지인 「아스트라」를 호흡으로 받아들인다. 공명을 과도하게 사용할 경우 체온이 급격히 떨어지고 시야가 흐려지는 부작용이 따른다.' },
+{ heading: '2. 사회적 인식', content: '과거에는 예언자이자 지혜의 수호자로 존중받았으나, 대붕괴 이후 재앙을 부르는 저주받은 혈통으로 낙인찍혀 많은 이들이 정체를 숨긴 채 살아간다.' }
+ ],
+relatedIds: ['ch-001', 'lr-001']
+},
+{
+id: 'ev-001',
+code: 'CR-EV-001',
+category: 'history',
+title: '제7성좌 붕괴',
+subtitle: '세계관의 역사를 전후로 나눈 대재앙 사건',
+tags: ['대사건', '역사', '성력851년'],
+updatedAt: '2026-12-12 21:05',
+author: 'B (루나)',
+summary: '성력 851년 밤, 하늘의 일곱 번째 성좌가 파열하며 대륙 북부의 시간 흐름이 영구적으로 뒤틀린 사건.',
+basicInfo: {
+'발생 시점': '성력 851년 11월 3일',
+'발생 위치': '에테르나 제국 북부 아스트라 영지 상공',
+'관련 세력': '아스트라 가문, 에테르나 황실',
+'피해 규모': '영지 소멸 및 기록 유실'
+},
+timeline: [
+{ date: '22:14', title: '이상 관측 보고', desc: '북부 첨탑에서 제7성좌의 광도가 평소보다 400% 급상승한 것이 기록됨.' },
+{ date: '22:48', title: '성좌 파열', desc: '무음의 섬광이 대륙 전체를 덮으며 약 12분간 모든 시계와 관측 장비가 정지함.' },
+{ date: '23:05', title: '영지 붕괴', desc: '아스트라 영지 중심으로 공간 균열이 발생, 영지 내 서고 대부분이 소실됨.' },
+{ date: '성력 852년', title: '제국 공식 발표', desc: '에테르나 황실은 이 사건을 아스트라 가문의 금기 실험 실패로 규정하고 가문을 숙청함.' }
+ ],
+sections: [
+{ heading: '사건 이후의 영향', content: '이 사건 이후 대륙의 달력은 재편되었으며, 북부 일부 지역에서는 여전히 하루가 26시간으로 흐르는 등 기이한 시간 왜곡이 관측된다.' }
+ ],
+relatedIds: ['hs-001', 'ch-001', 'nt-001']
+},
+{
+id: 'lr-001',
+code: 'CR-LR-001',
+category: 'lore',
+title: '성좌 공명 법칙',
+subtitle: 'COSMORETURN 세계관의 핵심 에너지 및 술식 체계',
+tags: ['마법체계', '법칙', '설정'],
+updatedAt: '2026-12-10 18:00',
+author: 'A (에이든)',
+summary: '하늘의 별자리 배열과 지상의 매개체(유물 또는 신체)가 동기화될 때 발생하는 에너지 변환 법칙.',
+basicInfo: {
+'분류': '세계관 핵심 법칙',
+'발동 조건': '가시 성좌, 매개체, 시전자의 기억',
+'대가': '기억의 파편 소모'
+},
+sections: [
+{ heading: '제1원칙: 등가 기억의 법칙', content: '성좌 공명은 체력을 소모하는 대신 시전자의 감정적 기억을 연료로 삼는다. 강력한 술식을 사용할수록 가장 소중한 기억부터 희미해진다.' },
+{ heading: '제2원칙: 궤도 간섭 제한', content: '흐린 날씨나 지하 공간에서는 공명 효율이 급감한다. 단, 「잔광」이나 회중시계처럼 이미 성좌의 파장을 저장한 유물을 보유한 경우 예외적으로 발동 가능하다.' },
+{ heading: '자유 메모', content: '※ 추후 B(루나)와 상의하여 제3원칙(역행의 한계) 추가 예정.' }
+ ],
+relatedIds: ['ch-001', 'sp-001', 'fc-001']
+}
+];
+
+/* =========================================================================
+3. STATE MANAGEMENT
+========================================================================= */
+const STORAGE_KEY = 'cosmoreturn_archive_docs_v1';
+let docs = [];
+let currentView = 'home'; // 'home' | 'category' | 'doc' | 'edit'
+let currentCategory = null;
+let currentDocId = null;
+
+function loadDocs() {
+const saved = localStorage.getItem(STORAGE_KEY);
+if (saved) {
+try {
+docs = JSON.parse(saved);
+} catch {
+docs = structuredClone(DEFAULT_DOCS);
+}
+} else {
+docs = structuredClone(DEFAULT_DOCS);
+saveDocs();
+}
+}
+
+function saveDocs() {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+renderSidebar();
+}
+
+function resetDemoData() {
+if (!confirm('모든 로컬 편집 내용을 지우고 초기 샘플 아카이브로 복원하시겠습니까?')) return;
+docs = structuredClone(DEFAULT_DOCS);
+saveDocs();
+navigate('home');
+showToast('초기 샘플 데이터로 복원되었습니다.');
+}
+
+function showToast(msg) {
+const toast = document.getElementById('toast');
+document.getElementById('toastMessage').textContent = msg;
+toast.classList.remove('hidden');
+lucide.createIcons();
+clearTimeout(window._toastTimer);
+window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+}
+
+function getDocById(id) {
+return docs.find(d => d.id === id);
+}
+
+/* =========================================================================
+4. NAVIGATION & SIDEBAR RENDERING
+========================================================================= */
+function navigate(view, param = null) {
+currentView = view;
+if (view === 'category') {
+currentCategory = param;
+currentDocId = null;
+} else if (view === 'doc' || view === 'edit') {
+currentDocId = param;
+const d = getDocById(param);
+if (d) currentCategory = d.category;
+} else {
+currentCategory = null;
+currentDocId = null;
+}
+
+toggleMobileSidebar(false);
+document.getElementById('mainScroll').scrollTop = 0;
+renderSidebar();
+renderMain();
+renderRightSidebar();
+lucide.createIcons();
+}
+
+function toggleMobileSidebar(forceState) {
+const sb = document.getElementById('leftSidebar');
+const ov = document.getElementById('sidebarOverlay');
+const isOpen = !sb.classList.contains('-translate-x-full');
+const next = typeof forceState === 'boolean' ? forceState : !isOpen;
+sb.classList.toggle('-translate-x-full', !next);
+ov.classList.toggle('hidden', !next);
+}
+
+function renderSidebar() {
+document.getElementById('totalDocBadge').textContent = docs.length;
+
+// Category list
+const nav = document.getElementById('categoryNavList');
+nav.innerHTML = Object.entries(CATEGORIES).map(([key, cat]) => {
+const count = docs.filter(d => d.category === key).length;
+const active = (currentView === 'category' && currentCategory === key) ||
+((currentView === 'doc' || currentView === 'edit') && currentCategory === key);
+return &lt;button onclick="navigate('category', '${key}')"
+class="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-sm transition ${active ? 'bg-archive-accentSoft text-archive-text font-medium border border-archive-border' : 'text-archive-muted hover:bg-archive-panel hover:text-archive-text border border-transparent'}"&gt; &lt;span class="flex items-center gap-2.5"&gt; &lt;i data-lucide="${cat.icon}" class="w-4 h-4 ${cat.color}"&gt;&lt;/i&gt; &lt;span&gt;${cat.label}</span>
+</span>
+<span class="text-[11px] font-mono ${active ? 'text-archive-text' : 'text-archive-muted/70'}"&gt;${count}</span>
+</button>
+`;
+}).join('');
+
+// Recent list
+const recent = [...docs].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 5);
+document.getElementById('sidebarRecentList').innerHTML = recent.map(d => &lt;button onclick="navigate('doc', '${d.id}')" class="w-full text-left px-2 py-1.5 rounded hover:bg-archive-panel transition group">
+<div class="text-xs text-archive-text truncate">{d.code}</span>
+<span>${(d.updatedAt || '').slice(5, 10)}&lt;/span&gt; &lt;/div&gt; &lt;/button&gt;).join('');
+}
+
+/* =========================================================================
+5. MAIN VIEW RENDERER
+========================================================================= */
+function renderMain() {
+const container = document.getElementById('appContent');
+if (currentView === 'home') {
+container.innerHTML = renderHomeView();
+} else if (currentView === 'category') {
+container.innerHTML = renderCategoryView(currentCategory);
+} else if (currentView === 'doc') {
+const doc = getDocById(currentDocId);
+container.innerHTML = doc ? renderDocView(doc) : <div class="py-20 text-center text-archive-muted"&gt;문서를 찾을 수 없습니다.&lt;/div>;
+} else if (currentView === 'edit') {
+const doc = getDocById(currentDocId);
+container.innerHTML = doc ? renderEditView(doc) : <div class="py-20 text-center text-archive-muted"&gt;문서를 찾을 수 없습니다.&lt;/div>;
+}
+}
+
+/* --- HOME VIEW --- */
+function renderHomeView() {
+const recentDocs = [...docs].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 6);
+const featuredChar = docs.find(d => d.category === 'character') || docs[0];
+
+return &lt;div class="space-y-8"&gt; &lt;!-- Hero Archive Banner --&gt; &lt;section class="relative overflow-hidden rounded-xl border border-archive-border bg-archive-surface p-6 sm:p-8"&gt; &lt;div class="relative z-10 max-w-2xl space-y-3"&gt; &lt;div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-archive-panel border border-archive-border text-[11px] font-mono text-archive-muted"&gt; &lt;span class="w-1.5 h-1.5 rounded-full bg-archive-text"&gt;&lt;/span&gt; SHARED WORLD ARCHIVE · 2 CREATORS &lt;/div&gt; &lt;h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-archive-text"&gt;COSMORETURN&lt;/h1&gt; &lt;p class="text-sm text-archive-muted leading-relaxed"&gt; 두 명의 창작자가 하나의 세계관을 체계적으로 기록하고 교차 연결하는 개인용 위키 아카이브입니다. 모든 인물, 가문, 세력, 사건은 고유 문서 코드와 양방향 링크로 관리됩니다. &lt;/p&gt; &lt;div class="pt-2 flex flex-wrap gap-2.5"&gt; &lt;button onclick="openNewDocModal()" class="inline-flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-700 dark:bg-neutral-100 dark:hover:bg-neutral-300 text-white dark:text-neutral-950 text-xs font-medium px-3.5 py-2 rounded-lg transition"&gt; &lt;i data-lucide="plus" class="w-4 h-4"&gt;&lt;/i&gt; 새 문서 작성 &lt;/button&gt;${featuredChar ? &lt;button onclick="navigate('doc', '${featuredChar.id}')" class="inline-flex items-center gap-1.5 bg-archive-panel hover:bg-archive-border/60 border border-archive-border text-archive-text text-xs font-medium px-3.5 py-2 rounded-lg transition">
+<i data-lucide="book-open" class="w-4 h-4 text-archive-muted"></i> 대표 문서 열기: ${escapeHtml(featuredChar.title)} &lt;/button> : ''}
+</div>
+</div>
+</section>
+
+<!-- Category Directory Grid -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="text-sm font-semibold text-archive-text flex items-center gap-2">
+<i data-lucide="folders" class="w-4 h-4 text-archive-muted"></i>
+문서 분류 디렉터리
+</h2>
+<span class="text-xs font-mono text-archive-muted">총 {Object.entries(CATEGORIES).map(([key, cat]) => {
+const count = docs.filter(d => d.category === key).length;
+return &lt;button onclick="navigate('category', '${key}')" class="text-left p-4 rounded-xl bg-archive-surface border border-archive-border hover:border-neutral-500 hover:bg-archive-panel transition group">
+<div class="flex items-center justify-between mb-3">
+<div class="w-9 h-9 rounded-lg ${cat.bg} ${cat.border} border flex items-center justify-center">
+<i data-lucide="${cat.icon}" class="w-4.5 h-4.5 ${cat.color}"></i>
+</div>
+<span class="text-lg font-mono font-semibold text-archive-text">${count}&lt;/span&gt; &lt;/div&gt; &lt;div class="font-medium text-sm text-archive-text"&gt;${cat.label}</div>
+<div class="text-[10px] font-mono text-archive-muted mt-0.5 tracking-wider">${cat.en}&lt;/div&gt; &lt;/button&gt;;
+}).join('')}
+</div>
+</section>
+
+<!-- Recently Updated Documents Table -->
+<section class="space-y-3">
+<h2 class="text-sm font-semibold text-archive-text flex items-center gap-2">
+<i data-lucide="clock" class="w-4 h-4 text-archive-muted"></i>
+최근 수정된 문서
+</h2>
+<div class="rounded-xl border border-archive-border bg-archive-surface overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left text-sm">
+<thead class="bg-archive-panel text-[11px] font-mono text-archive-muted uppercase border-b border-archive-border">
+<tr>
+<th class="px-4 py-2.5 font-medium">문서 번호</th>
+<th class="px-4 py-2.5 font-medium">제목</th>
+<th class="px-4 py-2.5 font-medium">분류</th>
+<th class="px-4 py-2.5 font-medium hidden sm:table-cell">작성자</th>
+<th class="px-4 py-2.5 font-medium text-right">최종 수정</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-archive-border">
+latex
+{recentDocs.map(d =&gt; { const cat = CATEGORIES[d.category] || CATEGORIES.lore; return ` &lt;tr onclick="navigate('doc', '
+
+{d.id}')" class="hover:bg-archive-panel/70 cursor-pointer transition">
+<td class="px-4 py-3 font-mono text-xs text-archive-muted whitespace-nowrap">{escapeHtml(d.title)}</div>
+<div class="text-xs text-archive-muted truncate max-w-xs">{cat.bg} {cat.border}">
+{escapeHtml(d.author || '-')}</td>
+<td class="px-4 py-3 font-mono text-xs text-archive-muted text-right whitespace-nowrap">${(d.updatedAt || '').slice(0, 16)}&lt;/td&gt; &lt;/tr&gt;;
+}).join('')}
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+`;
+}
+
+/* --- CATEGORY LIST VIEW --- */
+function renderCategoryView(catKey) {
+const cat = CATEGORIES[catKey] || CATEGORIES.lore;
+const list = docs.filter(d => d.category === catKey);
+
+return &lt;div class="space-y-6"&gt; &lt;div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-archive-border"&gt; &lt;div class="flex items-center gap-3.5"&gt; &lt;div class="w-12 h-12 rounded-xl${cat.bg} border {cat.icon}" class="w-6 h-6 {cat.en} ARCHIVE</div>
+<h1 class="text-2xl font-bold text-archive-text">{catKey}')" class="inline-flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-700 dark:bg-neutral-100 dark:hover:bg-neutral-300 text-white dark:text-neutral-950 text-xs font-medium px-3.5 py-2 rounded-lg transition self-start sm:self-auto">
+<i data-lucide="plus" class="w-4 h-4"></i> 새 $`{cat.label} 문서
+</button>
+</div>
+
+${list.length === 0 ?
+<div class="rounded-xl border border-dashed border-archive-border p-12 text-center">
+<p class="text-sm text-archive-muted mb-3">아직 등록된 {catKey}')" class="text-xs text-archive-text hover:opacity-75 underline">첫 번째 문서 작성하기</button>
+</div>
+:
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+latex
+{list.map(d =&gt; ` &lt;article onclick="navigate('doc', '
+
+{d.id}')" class="p-5 rounded-xl bg-archive-surface border border-archive-border hover:border-neutral-500 hover:bg-archive-panel/60 cursor-pointer transition flex flex-col justify-between gap-4">
+<div class="space-y-2">
+<div class="flex items-center justify-between text-[11px] font-mono text-archive-muted">
+<span>{(d.updatedAt || '').slice(0, 10)}</span>
+</div>
+<h3 class="text-lg font-semibold text-archive-text">{escapeHtml(d.subtitle || '')}</p>
+<p class="text-sm text-archive-muted line-clamp-2 leading-relaxed">{(d.tags || []).map(t => <span class="text-[11px] px-2 py-0.5 rounded bg-archive-bg text-archive-muted border border-archive-border"&gt;#${escapeHtml(t)}</span>).join('')} &lt;/div&gt; &lt;/article&gt;).join('')}
+</div>
+} &lt;/div&gt;;
+}
+
+/* --- DOCUMENT DETAIL VIEW (WIKI STYLE) --- */
+function renderDocView(doc) {
+const cat = CATEGORIES[doc.category] || CATEGORIES.lore;
+const relatedDocs = (doc.relatedIds || []).map(id => getDocById(id)).filter(Boolean);
+
+return &lt;article class="space-y-7"&gt; &lt;!-- Breadcrumb & Actions --&gt; &lt;div class="flex flex-wrap items-center justify-between gap-3 text-xs text-archive-muted"&gt; &lt;div class="flex items-center gap-1.5"&gt; &lt;button onclick="navigate('home')" class="hover:text-archive-text transition"&gt;메인&lt;/button&gt; &lt;i data-lucide="chevron-right" class="w-3.5 h-3.5"&gt;&lt;/i&gt; &lt;button onclick="navigate('category', '${doc.category}')" class="hover:text-archive-text transition">{doc.code}</span>
+</div>
+<div class="flex items-center gap-2">
+<button onclick="navigate('edit', '{doc.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-archive-panel hover:bg-archive-border border border-archive-border text-archive-muted hover:text-archive-text transition" title="문서 삭제">
+<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+</button>
+</div>
+</div>
+
+<!-- Document Title Header -->
+<header class="pb-5 border-b border-archive-border space-y-2.5">
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium {cat.color} border {cat.icon}" class="w-3 h-3"></i> {doc.code}</span>
+</div>
+<h1 class="text-3xl font-bold text-archive-text tracking-tight">{doc.subtitle ? <p class="text-base text-archive-muted"&gt;${escapeHtml(doc.subtitle)}</p>: ''} &lt;div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-archive-muted"&gt; &lt;span&gt;최종 수정: &lt;span class="font-mono text-archive-text/80"&gt;${doc.updatedAt || '-'}</span></span>
+<span>최근 작성자: <span class="text-archive-text/80">$`{escapeHtml(doc.author || '-')}</span></span>
+</div>
+</header>
+
+<!-- Summary + Infobox Split Layout -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<div class="${doc.category === 'character' ? 'lg:col-span-6' : 'lg:col-span-7'} space-y-4"&gt; &lt;!-- Summary Block --&gt; &lt;div id="sec-summary" class="doc-section-title p-4 rounded-xl bg-archive-surface border-l-4 border-neutral-800 dark:border-neutral-200 text-sm leading-7 text-archive-text"&gt; &lt;div class="text-[11px] font-mono text-archive-muted uppercase tracking-wider mb-1"&gt;개요 · SUMMARY&lt;/div&gt; ${escapeHtml(doc.summary || '등록된 개요가 없습니다.')}
+</div>
+
+<!-- Tags -->
+${(doc.tags && doc.tags.length) ?
+<div class="flex flex-wrap gap-1.5">
+latex
+{doc.tags.map(t =&gt; `<span class="text-xs px-2.5 py-1 rounded-md bg-archive-surface border border-archive-border text-archive-muted"&gt;#
+
+{escapeHtml(t)}</span>).join('')} &lt;/div> : ''}
+
+<!-- Inline Table of Contents (Mobile/Tablet) -->
+<div class="xl:hidden p-4 rounded-xl bg-archive-surface border border-archive-border">
+<div class="text-xs font-mono text-archive-muted uppercase tracking-wider mb-2">목차</div>
+<ul class="space-y-1.5 text-sm">
+<li><a href="#sec-summary" class="wiki-link">개요</a></li>
+latex
+{doc.category === 'character' ? `<li&gt;&lt;a href="#sec-fullbody" class="wiki-link"&gt;전신 사진&lt;/a&gt;&lt;/li>` + (doc.stories || []).map((_, i) =&gt; `<li&gt;&lt;a href="#sec-story-
+
+{i+1}" class="wiki-link">STORY 0latex
+{i+1}&lt;/a&gt;&lt;/li>`).join('') : (doc.sections || []).map((s, i) =&gt; `<li&gt;&lt;a href="#sec-
+
+{i}" class="wiki-link">latex
+{escapeHtml(s.heading)}&lt;/a&gt;&lt;/li>`).join('') } 
+
+{doc.timeline && doc.timeline.length ? <li&gt;&lt;a href="#sec-timeline" class="wiki-link"&gt;연표 / 전개&lt;/a&gt;&lt;/li> : ''}
+${relatedDocs.length ?<li><a href="#sec-related" class="wiki-link">관련 문서</a></li>` : ''}
+</ul>
+</div>
+</div>
+
+${doc.category === 'character' ?
+<!-- Character Full-Body Photo Slot (Visible Immediately at Top) -->
+<div id="sec-fullbody" class="doc-section-title lg:col-span-2 rounded-xl border border-archive-border bg-archive-surface overflow-hidden">
+<div class="bg-archive-panel px-2.5 py-2 border-b border-archive-border flex items-center justify-between">
+<span class="text-[10px] font-mono text-archive-muted uppercase tracking-wider">전신 사진</span>
+<button type="button" onclick="navigate('edit', '{doc.fullBodyImage
+? <img src="${escapeAttr(doc.fullBodyImage)}" alt="${escapeAttr(doc.title)} 전신 사진" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"&gt; &lt;div class="hidden w-full h-full flex-col items-center justify-center p-3 text-center text-[11px] text-archive-muted gap-1"&gt; &lt;i data-lucide="image-off" class="w-5 h-5"&gt;&lt;/i&gt; &lt;span&gt;이미지 로드 실패&lt;/span&gt; &lt;/div>
+: <button type="button" onclick="navigate('edit', '${doc.id}')" class="w-full h-full flex flex-col items-center justify-center p-3 text-center text-archive-muted hover:text-archive-text hover:bg-archive-panel/50 transition gap-1.5">
+<i data-lucide="user-square-2" class="w-6 h-6"></i>
+<span class="text-[11px] leading-snug">전신 사진 칸<br><span class="text-[10px] underline">클릭해 등록</span></span>
+</button>} &lt;/div&gt; &lt;/div&gt; : ''}
+
+<!-- Wiki Infobox -->
+<div class="${doc.category === 'character' ? 'lg:col-span-4' : 'lg:col-span-5'} rounded-xl border border-archive-border bg-archive-surface overflow-hidden"&gt; &lt;div class="bg-archive-panel px-4 py-2.5 border-b border-archive-border flex items-center justify-between"&gt; &lt;span class="text-xs font-semibold text-archive-text tracking-wide"&gt;${escapeHtml(doc.title)}</span>
+<span class="text-[10px] font-mono text-archive-muted">${cat.en} INFO&lt;/span&gt; &lt;/div&gt; &lt;table class="w-full text-xs"&gt; &lt;tbody class="divide-y divide-archive-border"&gt; ${Object.entries(doc.basicInfo || {}).map(([k, v]) => &lt;tr&gt; &lt;th class="w-1/3 px-3.5 py-2.5 text-left font-medium text-archive-muted bg-archive-bg/60 align-top"&gt;${escapeHtml(k)}</th>
+<td class="px-3.5 py-2.5 text-archive-text leading-relaxed">${escapeHtml(v)}&lt;/td&gt; &lt;/tr&gt;).join('')}
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- Timeline (for History / Events) -->
+${doc.timeline && doc.timeline.length ?
+<section id="sec-timeline" class="doc-section-title space-y-4 pt-2">
+<h2 class="text-xl font-bold text-archive-text pb-2 border-b border-archive-border flex items-center gap-2">
+<i data-lucide="git-commit-vertical" class="w-5 h-5 text-archive-muted"></i>
+사건 연표 및 전개
+</h2>
+<div class="relative pl-6 space-y-5 timeline-line">
+latex
+{doc.timeline.map(item =&gt; ` &lt;div class="relative"&gt; &lt;span class="absolute -left-[22px] top-1.5 w-3 h-3 rounded-full bg-neutral-900 dark:bg-neutral-100 ring-4 ring-archive-bg"&gt;&lt;/span&gt; &lt;div class="p-4 rounded-xl bg-archive-surface border border-archive-border"&gt; &lt;div class="text-xs font-mono text-archive-muted mb-1"&gt;
+
+{escapeHtml(item.date)}</div>
+<div class="font-semibold text-archive-text text-sm mb-1">{escapeHtml(item.desc)}</p>
+</div>
+</div>
+).join('')} &lt;/div&gt; &lt;/section&gt; : ''}
+
+<!-- CHARACTER 5-STAGE STORY (TEXT ONLY, TOP TO BOTTOM) -->
+latex
+{doc.category === 'character' ? ` &lt;section class="space-y-6 pt-2"&gt; &lt;h2 class="text-xl font-bold text-archive-text pb-2 border-b border-archive-border flex items-center gap-2"&gt; &lt;i data-lucide="scroll-text" class="w-5 h-5 text-archive-muted"&gt;&lt;/i&gt; 캐릭터 서사 (STORY 01 ~ 05) &lt;/h2&gt; &lt;div class="space-y-6"&gt; 
+
+{[0, 1, 2, 3, 4].map(idx => {
+const num = 0${idx + 1}; const text = (doc.stories && doc.stories[idx]) || '아직 작성되지 않은 서사 단계입니다.'; return
+<div id="sec-story-${idx + 1}" class="doc-section-title space-y-2"&gt; &lt;h3 class="text-base font-bold text-archive-text font-mono tracking-wider flex items-center gap-2"&gt; &lt;span class="w-2 h-2 rounded-full bg-neutral-800 dark:bg-neutral-200"&gt;&lt;/span&gt; STORY ${num}
+</h3>
+<div class="text-[15px] leading-8 text-archive-text/95 whitespace-pre-line pl-4 border-l border-archive-border">
+${escapeHtml(text)} &lt;/div&gt; &lt;/div&gt;;
+}).join('')}
+</div>
+</section>
+:
+<!-- STANDARD / FREEFORM SECTIONS -->
+<section class="space-y-6 pt-2">
+latex
+{(doc.sections || []).map((sec, idx) =&gt; ` &lt;div id="sec-
+
+{idx}" class="doc-section-title space-y-2.5">
+<h2 class="text-xl font-bold text-archive-text pb-2 border-b border-archive-border">{escapeHtml(sec.content)}</div>
+</div>
+).join('')} &lt;/section&gt;}
+
+<!-- Related Documents -->
+latex
+{relatedDocs.length ? ` &lt;section id="sec-related" class="doc-section-title pt-6 border-t border-archive-border space-y-3"&gt; &lt;h2 class="text-sm font-semibold text-archive-text flex items-center gap-2"&gt; &lt;i data-lucide="link-2" class="w-4 h-4 text-archive-muted"&gt;&lt;/i&gt; 관련 아카이브 문서 &lt;/h2&gt; &lt;div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"&gt; 
+
+{relatedDocs.map(r => {
+const rc = CATEGORIES[r.category] || CATEGORIES.lore;
+return &lt;button onclick="navigate('doc', '${r.id}')" class="text-left p-3 rounded-lg bg-archive-surface border border-archive-border hover:border-neutral-500 hover:bg-archive-panel transition flex items-center gap-3">
+<i data-lucide="${rc.icon}" class="w-4 h-4 shrink-0 ${rc.color}"></i>
+<div class="min-w-0">
+<div class="text-sm font-medium text-archive-text truncate">${escapeHtml(r.title)}&lt;/div&gt; &lt;div class="text-[10px] font-mono text-archive-muted"&gt;${r.code} · ${rc.label}&lt;/div&gt; &lt;/div&gt; &lt;/button&gt;;
+}).join('')}
+</div>
+</section>
+: ''} &lt;/article&gt;;
+}
+
+/* --- WIKI EDITOR VIEW --- */
+function renderEditView(doc) {
+const cat = CATEGORIES[doc.category] || CATEGORIES.lore;
+const basicInfoText = Object.entries(doc.basicInfo || {}).map(([k, v]) => ${k}: ${v}).join('\n');
+const tagsText = (doc.tags || []).join(', ');
+const relatedOptions = docs.filter(d => d.id !== doc.id);
+
+return &lt;div class="space-y-6"&gt; &lt;div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-archive-border"&gt; &lt;div&gt; &lt;div class="text-[11px] font-mono text-archive-muted tracking-wider"&gt;WIKI EDITOR · ${doc.code}</div>
+<h1 class="text-xl font-bold text-archive-text mt-0.5">문서 편집: ${escapeHtml(doc.title)}&lt;/h1&gt; &lt;/div&gt; &lt;div class="flex items-center gap-2"&gt; &lt;button onclick="navigate('doc', '${doc.id}')" class="px-3.5 py-1.5 rounded-lg text-xs text-archive-muted hover:text-archive-text border border-archive-border bg-archive-surface">취소</button>
+<button onclick="saveEditedDoc('`${doc.id}')" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium bg-neutral-900 hover:bg-neutral-700 dark:bg-neutral-100 dark:hover:bg-neutral-300 text-white dark:text-neutral-950">
+<i data-lucide="save" class="w-3.5 h-3.5"></i> 저장하기
+</button>
+</div>
+</div>
+
+<div class="space-y-5">
+latex
+{doc.category === 'character' ? ` &lt;!-- Character Full-Body Image Editor --&gt; &lt;div class="p-4 rounded-xl bg-archive-surface border border-archive-border space-y-3"&gt; &lt;div class="flex items-center justify-between"&gt; &lt;label class="block text-xs font-medium text-archive-text"&gt;캐릭터 전신 사진&lt;/label&gt; &lt;button type="button" onclick="clearFullBodyImage()" class="text-[11px] text-archive-muted hover:text-archive-text underline"&gt;사진 비우기&lt;/button&gt; &lt;/div&gt; &lt;div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center"&gt; &lt;div class="sm:col-span-3 aspect-[2/3] w-full max-w-[140px] rounded-lg border border-archive-border bg-archive-bg overflow-hidden flex items-center justify-center"&gt; &lt;img id="editFullBodyPreview" src="
+
+{escapeAttr(doc.fullBodyImage || '')}" alt="전신 미리보기" class="{doc.fullBodyImage ? 'hidden' : 'flex'} flex-col items-center justify-center p-2 text-center text-[11px] text-archive-muted gap-1">
+<i data-lucide="user-square-2" class="w-5 h-5"></i>
+<span>미리보기</span>
+</div>
+</div>
+<div class="sm:col-span-9 space-y-2.5">
+<div>
+<label class="block text-[11px] text-archive-muted mb-1">이미지 URL 입력</label>
+<input id="editFullBodyUrl" type="text" oninput="syncFullBodyPreviewFromUrl()" value="{escapeAttr(doc.fullBodyImage || '')}">
+</div>
+</div>
+</div>
+` : ''}
+
+<!-- Meta Fields -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-medium text-archive-muted mb-1.5">문서 제목</label>
+<input id="editTitle" type="text" value="{escapeAttr(doc.subtitle || '')}" class="w-full bg-archive-surface border border-archive-border rounded-lg px-3 py-2 text-sm text-archive-text focus:outline-none focus:border-neutral-500">
+</div>
+</div>
+
+<div>
+<label class="block text-xs font-medium text-archive-muted mb-1.5">개요 (Summary)</label>
+<textarea id="editSummary" rows="2" class="w-full bg-archive-surface border border-archive-border rounded-lg px-3 py-2 text-sm text-archive-text leading-relaxed focus:outline-none focus:border-neutral-500">$`{escapeHtml(doc.summary || '')}</textarea>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-medium text-archive-muted mb-1.5">기본 정보표 (한 줄에 "항목: 내용" 형식)</label>
+<textarea id="editBasicInfo" rows="6" class="w-full bg-archive-surface border border-archive-border rounded-lg px-3 py-2 text-xs font-mono text-archive-text leading-relaxed focus:outline-none focus:border-neutral-500">${escapeHtml(basicInfoText)}&lt;/textarea&gt; &lt;/div&gt; &lt;div class="space-y-4"&gt; &lt;div&gt; &lt;label class="block text-xs font-medium text-archive-muted mb-1.5"&gt;태그 (쉼표로 구분)&lt;/label&gt; &lt;input id="editTags" type="text" value="${escapeAttr(tagsText)}" class="w-full bg-archive-surface border border-archive-border rounded-lg px-3 py-2 text-sm text-archive-text focus:outline-none focus:border-neutral-500">
+</div>
+<div>
+<label class="block text-xs font-medium text-archive-muted mb-1.5">관련 문서 연결</label>
+<div class="max-h-32 overflow-y-auto bg-archive-surface border border-archive-border rounded-lg p-2 space-y-1">
+${relatedOptions.map(o =&gt; { const checked = (doc.relatedIds || []).includes(o.id); return
+<label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-archive-panel cursor-pointer text-xs">
+<input type="checkbox" class="edit-related-chk accent-neutral-900 dark:accent-neutral-100" value="{checked ? 'checked' : ''}>
+<span class="text-archive-text">{o.code}</span>
+</label>
+`;
+}).join('')}
+</div>
+</div>
+</div>
+</div>
+
+<!-- Body Editor (Character Stories vs Sections) -->
+latex
+{doc.category === 'character' ? ` &lt;div class="space-y-4 pt-2 border-t border-archive-border"&gt; &lt;h3 class="text-sm font-semibold text-archive-text font-mono"&gt;캐릭터 서사 편집 (STORY 01 ~ 05)&lt;/h3&gt; 
+
+{[0, 1, 2, 3, 4].map(i => &lt;div&gt; &lt;label class="block text-xs font-mono text-archive-muted mb-1"&gt;STORY 0${i + 1}</label>
+<textarea id="editStory${i}" rows="4" class="w-full bg-archive-surface border border-archive-border rounded-lg px-3 py-2 text-sm text-archive-text leading-relaxed focus:outline-none focus:border-neutral-500"&gt;${escapeHtml((doc.stories && doc.stories[i]) || '')}</textarea>
+</div>
+).join('')} &lt;/div&gt; : &lt;div class="space-y-3 pt-2 border-t border-archive-border"&gt; &lt;div class="flex items-center justify-between"&gt; &lt;h3 class="text-sm font-semibold text-archive-text"&gt;본문 섹션&lt;/h3&gt; &lt;button type="button" onclick="addEditorSection()" class="text-xs text-archive-muted hover:text-archive-text flex items-center gap-1"&gt; &lt;i data-lucide="plus" class="w-3.5 h-3.5"&gt;&lt;/i&gt; 섹션 추가 &lt;/button&gt; &lt;/div&gt; &lt;div id="editSectionsContainer" class="space-y-4"&gt;${(doc.sections || []).map((s, i) => &lt;div class="edit-sec-item p-4 rounded-xl bg-archive-surface border border-archive-border space-y-2"&gt; &lt;div class="flex items-center gap-2"&gt; &lt;input type="text" class="edit-sec-heading flex-1 bg-archive-bg border border-archive-border rounded px-2.5 py-1.5 text-sm font-medium text-archive-text focus:outline-none focus:border-neutral-500" value="${escapeAttr(s.heading)}" placeholder="소제목">
+<button type="button" onclick="this.closest('.edit-sec-item').remove()" class="text-archive-muted hover:text-archive-text p-1">
+<i data-lucide="x" class="w-4 h-4"></i>
+</button>
+</div>
+<textarea rows="5" class="edit-sec-content w-full bg-archive-bg border border-archive-border rounded px-2.5 py-2 text-sm text-archive-text leading-relaxed focus:outline-none focus:border-neutral-500" placeholder="본문 내용을 입력하세요.">${escapeHtml(s.content)}&lt;/textarea&gt; &lt;/div&gt;).join('')}
+</div>
+</div>
+} &lt;/div&gt; &lt;/div&gt;;
+}
+
+function addEditorSection() {
+const container = document.getElementById('editSectionsContainer');
+const div = document.createElement('div');
+div.className = 'edit-sec-item p-4 rounded-xl bg-archive-surface border border-archive-border space-y-2';
+div.innerHTML = &lt;div class="flex items-center gap-2"&gt; &lt;input type="text" class="edit-sec-heading flex-1 bg-archive-bg border border-archive-border rounded px-2.5 py-1.5 text-sm font-medium text-archive-text focus:outline-none focus:border-neutral-500" value="" placeholder="새 소제목"&gt; &lt;button type="button" onclick="this.closest('.edit-sec-item').remove()" class="text-archive-muted hover:text-archive-text p-1"&gt; &lt;i data-lucide="x" class="w-4 h-4"&gt;&lt;/i&gt; &lt;/button&gt; &lt;/div&gt; &lt;textarea rows="5" class="edit-sec-content w-full bg-archive-bg border border-archive-border rounded px-2.5 py-2 text-sm text-archive-text leading-relaxed focus:outline-none focus:border-neutral-500" placeholder="본문 내용을 입력하세요."&gt;&lt;/textarea&gt;;
+container.appendChild(div);
+lucide.createIcons();
+}
+
+function syncFullBodyPreviewFromUrl() {
+const urlInput = document.getElementById('editFullBodyUrl');
+const hiddenInput = document.getElementById('editFullBodyData');
+if (!urlInput || !hiddenInput) return;
+hiddenInput.value = urlInput.value.trim();
+updateFullBodyPreviewUI(hiddenInput.value);
+}
+
+function handleFullBodyFileSelect(event) {
+const file = event.target.files && event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = () => {
+const result = String(reader.result || '');
+const hiddenInput = document.getElementById('editFullBodyData');
+const urlInput = document.getElementById('editFullBodyUrl');
+if (hiddenInput) hiddenInput.value = result;
+if (urlInput) urlInput.value = '';
+updateFullBodyPreviewUI(result);
+};
+reader.readAsDataURL(file);
+}
+
+function clearFullBodyImage() {
+const hiddenInput = document.getElementById('editFullBodyData');
+const urlInput = document.getElementById('editFullBodyUrl');
+const fileInput = document.getElementById('editFullBodyFile');
+if (hiddenInput) hiddenInput.value = '';
+if (urlInput) urlInput.value = '';
+if (fileInput) fileInput.value = '';
+updateFullBodyPreviewUI('');
+}
+
+function updateFullBodyPreviewUI(src) {
+const img = document.getElementById('editFullBodyPreview');
+const placeholder = document.getElementById('editFullBodyPlaceholder');
+if (!img || !placeholder) return;
+if (src) {
+img.src = src;
+img.classList.remove('hidden');
+img.classList.add('w-full', 'h-full', 'object-cover');
+placeholder.classList.add('hidden');
+placeholder.classList.remove('flex');
+} else {
+img.removeAttribute('src');
+img.classList.add('hidden');
+placeholder.classList.remove('hidden');
+placeholder.classList.add('flex');
+}
+}
+
+function saveEditedDoc(id) {
+const doc = getDocById(id);
+if (!doc) return;
+
+doc.title = document.getElementById('editTitle').value.trim() || '제목 없음';
+doc.subtitle = document.getElementById('editSubtitle').value.trim();
+doc.summary = document.getElementById('editSummary').value.trim();
+doc.tags = document.getElementById('editTags').value.split(',').map(s => s.trim()).filter(Boolean);
+if (doc.category === 'character') {
+const bodyImgEl = document.getElementById('editFullBodyData');
+doc.fullBodyImage = bodyImgEl ? bodyImgEl.value.trim() : (doc.fullBodyImage || '');
+}
+
+// Parse basic info
+const infoObj = {};
+document.getElementById('editBasicInfo').value.split('\n').forEach(line => {
+const idx = line.indexOf(':');
+if (idx > 0) {
+const k = line.slice(0, idx).trim();
+const v = line.slice(idx + 1).trim();
+if (k) infoObj[k] = v;
+}
+});
+doc.basicInfo = infoObj;
+
+// Related docs
+doc.relatedIds = Array.from(document.querySelectorAll('.edit-related-chk:checked')).map(el => el.value);
+
+// Stories or Sections
+if (doc.category === 'character') {
+doc.stories = [0, 1, 2, 3, 4].map(i => document.getElementById(editStory${i}`).value);
+} else {
+doc.sections = Array.from(document.querySelectorAll('.edit-sec-item')).map(item => ({
+heading: item.querySelector('.edit-sec-heading').value.trim() || '무제 섹션',
+content: item.querySelector('.edit-sec-content').value
+}));
+}
+
+const now = new Date();
+const pad = n => String(n).padStart(2, '0');
+doc.updatedAt = ``${now.getFullYear()}-{pad(now.getDate())} {pad(now.getMinutes())}`;
+doc.author = document.getElementById('activeAuthorSelect').value;
+
+saveDocs();
+navigate('doc', doc.id);
+showToast('문서가 성공적으로 저장되었습니다.');
+}
+
+function deleteDoc(id) {
+const doc = getDocById(id);
+if (!doc) return;
+if (!confirm(「${doc.title}」 문서를 정말 삭제하시겠습니까?`)) return;
+docs = docs.filter(d => d.id !== id);
+saveDocs();
+navigate('category', doc.category);
+showToast('문서가 삭제되었습니다.');
+}
+
+/* =========================================================================
+6. RIGHT SIDEBAR (CONTEXTUAL TOC)
+========================================================================= */
+function renderRightSidebar() {
+const el = document.getElementById('rightSidebarContent');
+if (currentView === 'doc' && currentDocId) {
+const doc = getDocById(currentDocId);
+if (!doc) { el.innerHTML = ''; return; }
+const tocItems = [
+{ href: '#sec-summary', label: '개요' },
+...(doc.timeline && doc.timeline.length ? [{ href: '#sec-timeline', label: '사건 연표 및 전개' }] : []),
+...(doc.category === 'character'
+? [{ href: '#sec-fullbody', label: '전신 사진' }, ...[0,1,2,3,4].map(i => ({ href: #sec-story-${i+1}, label:STORY 0latex
+{i+1}` }))] : (doc.sections || []).map((s, i) =&gt; ({ href: `#sec-
+
+{i}, label: s.heading })) ), ...((doc.relatedIds || []).length ? [{ href: '#sec-related', label: '관련 문서' }] : []) ]; el.innerHTML =
+<div class="space-y-4 sticky top-5">
+<div class="text-[11px] font-mono uppercase tracking-widest text-archive-muted">문서 목차 (TOC)</div>
+<ul class="space-y-2 border-l border-archive-border pl-3">
+latex
+{tocItems.map(item =&gt; ` &lt;li&gt; &lt;a href="
+
+{item.href}" class="block text-xs text-archive-muted hover:text-archive-text transition leading-snug">latex
+{escapeHtml(item.label)}&lt;/a&gt; &lt;/li&gt; `).join('')} &lt;/ul&gt; &lt;div class="pt-4 border-t border-archive-border space-y-2 text-[11px] text-archive-muted"&gt; &lt;div class="font-mono"&gt;CODE: &lt;span class="text-archive-text"&gt;
+
+{doc.code}</span></div>
+<div>작성자: <span class="text-archive-text">${escapeHtml(doc.author || '-')}&lt;/span&gt;&lt;/div&gt; &lt;/div&gt; &lt;/div&gt;;
+} else {
+el.innerHTML = &lt;div class="space-y-4 text-xs text-archive-muted"&gt; &lt;div class="text-[11px] font-mono uppercase tracking-widest"&gt;ARCHIVE GUIDE&lt;/div&gt; &lt;p class="leading-relaxed"&gt;상단 검색창(&lt;span class="font-mono text-archive-text"&gt;Ctrl+K&lt;/span&gt;)을 통해 모든 문서의 제목, 코드, 태그를 즉시 탐색할 수 있습니다.&lt;/p&gt; &lt;p class="leading-relaxed"&gt;모든 변경 사항은 브라우저에 자동 저장되며, 두 명의 작성자 프로필을 전환하며 기록할 수 있습니다.&lt;/p&gt; &lt;/div&gt;;
+}
+}
+
+/* =========================================================================
+7. NEW DOCUMENT MODAL & GLOBAL SEARCH
+========================================================================= */
+function openNewDocModal(defaultCat = null) {
+document.getElementById('newDocTitle').value = '';
+document.getElementById('newDocSubtitle').value = '';
+if (defaultCat) document.getElementById('newDocCategory').value = defaultCat;
+document.getElementById('newDocModal').classList.remove('hidden');
+setTimeout(() => document.getElementById('newDocTitle').focus(), 50);
+}
+
+function closeNewDocModal() {
+document.getElementById('newDocModal').classList.add('hidden');
+}
+
+function createNewDoc() {
+const title = document.getElementById('newDocTitle').value.trim();
+if (!title) {
+alert('문서 제목을 입력해 주세요.');
+return;
+}
+const category = document.getElementById('newDocCategory').value;
+const subtitle = document.getElementById('newDocSubtitle').value.trim();
+const cat = CATEGORIES[category];
+const nextNum = String(docs.filter(d => d.category === category).length + 1).padStart(3, '0');
+const now = new Date();
+const pad = n => String(n).padStart(2, '0');
+
+const newDoc = {
+id: ${category}-$`{Date.now()}`, code: `CR-`${cat.prefix}-$`{nextNum}`, category, title, subtitle, tags: [cat.label], updatedAt:${now.getFullYear()}-{pad(now.getDate())} {pad(now.getMinutes())}`,
+author: document.getElementById('activeAuthorSelect').value,
+summary: '여기에 문서의 핵심 요약을 작성하세요.',
+basicInfo: category === 'character'
+? { '본명': title, '소속': '', '능력': '' }
+: { '분류': cat.label, '상태': '작성 중' },
+...(category === 'character'
+? { fullBodyImage: '', stories: ['', '', '', '', ''] }
+: { sections: [{ heading: '1. 개요 및 상세 설정', content: '' }] }
+),
+relatedIds: []
+};
+
+docs.unshift(newDoc);
+saveDocs();
+closeNewDocModal();
+navigate('edit', newDoc.id);
+showToast('새 문서가 생성되었습니다.');
+}
+
+// Search
+const searchInput = document.getElementById('globalSearch');
+const searchResults = document.getElementById('searchResults');
+
+searchInput.addEventListener('input', () => {
+const q = searchInput.value.trim().toLowerCase();
+if (!q) { searchResults.classList.add('hidden'); return; }
+const matches = docs.filter(d =>
+d.title.toLowerCase().includes(q) ||
+d.code.toLowerCase().includes(q) ||
+(d.subtitle || '').toLowerCase().includes(q) ||
+(d.tags || []).some(t => t.toLowerCase().includes(q))
+);
+
+if (matches.length === 0) {
+searchResults.innerHTML = <div class="p-4 text-xs text-archive-muted text-center"&gt;검색 결과가 없습니다.&lt;/div>;
+} else {
+searchResults.innerHTML = matches.map(d => {
+const cat = CATEGORIES[d.category] || CATEGORIES.lore;
+return &lt;button onclick="navigate('doc', '${d.id}'); searchResults.classList.add('hidden'); searchInput.value='';" class="w-full text-left px-4 py-2.5 hover:bg-archive-panel flex items-center justify-between border-b border-archive-border last:border-none">
+<div>
+<div class="text-sm font-medium text-archive-text">${escapeHtml(d.title)}&lt;/div&gt; &lt;div class="text-[11px] text-archive-muted"&gt;${escapeHtml(d.subtitle || '')}</div>
+</div>
+<span class="text-[10px] font-mono ${cat.color}"&gt;${d.code}&lt;/span&gt; &lt;/button&gt;;
+}).join('');
+}
+searchResults.classList.remove('hidden');
+});
+
+document.addEventListener('click', (e) => {
+if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+searchResults.classList.add('hidden');
+}
+});
+
+document.addEventListener('keydown', (e) => {
+if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+e.preventDefault();
+searchInput.focus();
+}
+});
+
+document.getElementById('mobileMenuBtn').addEventListener('click', () => toggleMobileSidebar());
+
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, '&')
+.replace(/</g, '<')
+.replace(/>/g, '>')
+.replace(/"/g, '"');
+}
+
+function escapeAttr(str) {
+return escapeHtml(str).replace(/'/g, ''');
+}
+
+/* =========================================================================
+8. INITIALIZE
+========================================================================= */
+loadDocs();
+navigate('home');
+updateThemeToggleUI(localStorage.getItem(THEME_KEY) || 'dark');
+</script>
+</body>
+</html>
